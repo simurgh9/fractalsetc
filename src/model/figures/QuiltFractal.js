@@ -1,82 +1,56 @@
-/*
- The code in this fractal is a little bit of a mess.
- I tried making this:
- https://fractaltales.blogspot.com/2013/08/self-similar-fractals-quilts-and.html
-*/
+// https://fractaltales.blogspot.com/2013/08/self-similar-fractals-quilts-and.html
 
 import AbstractFigure from './AbstractFigure.js';
-import { Point } from '../data_structures/DataStructureIndex.js';
+import { LinkedList, Point } from '../data_structures/DataStructureIndex.js';
 
+const CENTER_SCALE = Math.SQRT1_2;
+const TILT = Math.PI / 4;
+const COLOURS = [
+  '#afff14',
+  '#5eea5a',
+  '#14d6a0',
+  '#17b5d8',
+  '#4b8cff',
+  '#8a63ff',
+  '#c04dff',
+  '#ff4fd8',
+];
 
 class QuiltFractal extends AbstractFigure {
   constructor(width, height, recursionDepth, origin) {
-    super(width, height, 7, origin, true);
+    super(width, height, 8, origin, true);
   }
 
-  set(x, y, w, h) {
+  // k: how many times this square has been tilted by its ancestors.
+  set(x, y, w, h, ls = new LinkedList(), r = 0, k = 0) {
     let l = Math.min(w, h);
-    let points = this.markPoints(x, y, l);
-    this.rotatePoints(points, 0, this.getRecursionDepth());
-    this.rotatePoints(points, 1, this.getRecursionDepth());
-    this.rotatePoints(points, 2, this.getRecursionDepth());
-    this.rotatePoints(points, 3, this.getRecursionDepth());
-    return this.rotatePoints(points, 4, this.getRecursionDepth());
-  }
+    let colour = COLOURS[Math.min(k, COLOURS.length - 1)];
+    let p = new Point(x, y, l, l, null, false, colour);
+    p.rotate(k * TILT);
 
-  markPoints(x, y, l, ls = [], r = 0) {
     if (r >= this.recursionDepth) {
-      let p = new Point(x, y, l, l, null, false, '#afff14');
-      ls.push(p);
+      ls.add(p);
       return ls;
     }
 
-    let l_new = 0.25 * l;
-    let x_new = x + 0.75 * l;
-    let y_new = y + 0.75 * l;
-    
-    ls = this.markPoints(x    , y    , l_new, ls, ++r);
-    ls = this.markPoints(x_new, y    , l_new, ls,   r);
-    ls = this.markPoints(x_new, y_new, l_new, ls,   r);
-    ls = this.markPoints(x    , y_new, l_new, ls,   r);
-    return this.markPoints(this.cord(x, l), this.cord(y, l),
-                           this.dist(l), ls, r);
-  }
+    let cx = x + l / 2;
+    let cy = y + l / 2;
 
-  rotatePoints(points, starting_block, r) {
-    if (r === 0)
-      return points;
-    
-    let indices = this.subsetIndices(starting_block, r);
-    let pointsSliced = points.slice(indices[0], indices[1]);
-    let O = pointsSliced[pointsSliced.length - 1];
-    O = [O.x + O.w/2, O.y + O.h/2];
-    if (starting_block === 4)
-      this.rotateAll(pointsSliced, O);
-
-    this.rotatePoints(pointsSliced, 4, --r);
-    return points;
-  }
-
-  rotateAll(points, rotationOrigin) {
-    for (const p of points) {
-      p.rotate(Math.PI/4, rotationOrigin);
+    // Each corner square shares a vertex with this (tilted) square, and
+    // its centre is a quarter of the way from that vertex towards our
+    // centre.
+    let lc = l / 4;
+    for (let [vx, vy] of p.getVertices()) {
+      let qx = vx + (cx - vx) / 4;
+      let qy = vy + (cy - vy) / 4;
+      ls = this.set(qx - lc / 2, qy - lc / 2, lc, lc, ls, r + 1, k);
     }
-  }
-  
-  subsetIndices(position, r) {
-    if (position > 4 || position < 0)
-      throw new Error("subsetIndices(position), invalid position: " + position);
-    return [(position)*(Math.pow(5, r - 1)), (position+1)*(Math.pow(5, r - 1))];
-  }
-  
-  dist(l) {
-    return Math.sqrt(2) * l / 2;
+
+    // Middle square: same centre, smaller, one more tilt.
+    let lm = l * CENTER_SCALE;
+    return this.set(cx - lm / 2, cy - lm / 2, lm, lm, ls, r + 1, k + 1);
   }
 
-  cord(cordinate, l) {
-    return cordinate + (l / 2) - (this.dist(l) / 2);
-  }
-  
   getTitle() {
     return 'Some Fractal Quilt';
   }
