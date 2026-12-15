@@ -3,7 +3,6 @@
     width="512px"
     src="./media/gogh.png"
     alt="Vincent Van Gogh's Starry Night"
-    alt="Vincent Van Gogh's Starry Night"
   />
 </p>
 <h1 align="center">
