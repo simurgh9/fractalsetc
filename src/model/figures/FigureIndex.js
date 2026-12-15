@@ -9,3 +9,4 @@ export {default as QuiltFractal} from './QuiltFractal.js';
 export {default as BoxFractal} from './BoxFractal.js';
 export {default as Mondrian} from './Mondrian.js';
 export {default as TwinGoldenDragon} from './TwinGoldenDragon.js';
+export {default as RowettGrandIllusions} from './RowettGrandIllusions.js';
