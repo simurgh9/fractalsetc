@@ -145,7 +145,7 @@ class AbstractFigure {
   }
 
   *linspace(lower, upper, num_points = 10) {
-    let step = (upper - lower) / (num_points - 1);
+    const step = (upper - lower) / Math.max(num_points - 1, 1);
     for (let i = 0; i < num_points; i++) {
       yield (lower + (i * step));
     }
