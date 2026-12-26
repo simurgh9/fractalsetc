@@ -10,3 +10,4 @@ export {default as BoxFractal} from './BoxFractal.js';
 export {default as Mondrian} from './Mondrian.js';
 export {default as TwinGoldenDragon} from './TwinGoldenDragon.js';
 export {default as RowettGrandIllusions} from './RowettGrandIllusions.js';
+export {default as PenroseTiles} from './PenroseTiles.js';
